@@ -1,0 +1,22 @@
+export class AppColors {
+  static readonly primary: string = '#1D4E43';
+  static readonly expense: string = '#C4553D';
+  static readonly income: string = '#2E7D5B';
+  static readonly bg: string = '#F7F5F0';
+  static readonly card: string = '#FFFFFF';
+  static readonly textMain: string = '#24332F';
+  static readonly textSub: string = '#7D8984';
+  static readonly divider: string = '#E6E3DC';
+}
+
+export class StoreKey {
+  static readonly bills: string = 'bills';
+  static readonly categories: string = 'categories';
+  static readonly accounts: string = 'accounts';
+  static readonly monthBudget: string = 'monthBudget';
+}
+
+export class PageUrl {
+  static readonly index: string = 'pages/Index';
+  static readonly addBill: string = 'pages/AddBillPage';
+}
