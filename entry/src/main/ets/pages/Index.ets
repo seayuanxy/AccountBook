@@ -16,9 +16,14 @@ struct Index {
   @StorageLink(StoreKey.categories) categories: Category[] = [];
   @State currentMonth: string = DateUtil.getThisMonth();
   @State activeTab: number = 0;
+  @State searchText: string = '';
 
   private monthBills(): Bill[] {
     let list = this.bills.filter(b => b.date.startsWith(this.currentMonth));
+    let kw = this.searchText.trim();
+    if (kw !== '') {
+      list = list.filter(b => b.remark.includes(kw) || this.categoryName(b).includes(kw));
+    }
     return list;
   }
 
@@ -138,6 +143,22 @@ struct Index {
             }.width('100%').margin({ top: 10 })
           }
           Row() {
+            TextInput({ text: this.searchText, placeholder: '搜索备注或分类' })
+              .height(40)
+              .layoutWeight(1)
+              .backgroundColor(AppColors.card)
+              .borderRadius(10)
+            if (this.searchText !== '') {
+              Text('×')
+                .fontSize(18)
+                .fontColor(AppColors.textSub)
+                .padding({ left: 10 })
+                .onClick(() => {
+                  this.searchText = '';
+                })
+            }
+          }.width('100%').padding({ left: 16, right: 16, top: 12 })
+          Row() {
             Text('本月账单')
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
@@ -148,7 +169,7 @@ struct Index {
               .fontColor(AppColors.textSub)
           }.width('100%').padding({ left: 16, right: 16, top: 14, bottom: 10 })
           if (this.monthBills().length === 0) {
-            EmptyView({ text: '这个月还是空的' })
+            EmptyView({ text: '没有匹配的记录' })
           } else {
             Column() {
               ForEach(this.monthBills(), (b: Bill) => {
