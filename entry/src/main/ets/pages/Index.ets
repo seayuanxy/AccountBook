@@ -1,5 +1,6 @@
 import { router } from '@kit.ArkUI';
 import { Bill } from '../model/Bill';
+import { BillRepository } from '../database/BillRepository';
 import { Category } from '../model/Category';
 import { AppColors, PageUrl, StoreKey } from '../common/Constants';
 import { DateUtil } from '../utils/DateUtil';
@@ -14,9 +15,11 @@ struct Index {
   @StorageLink(StoreKey.bills) bills: Bill[] = [];
   @StorageLink(StoreKey.categories) categories: Category[] = [];
   @State currentMonth: string = DateUtil.getThisMonth();
+  @State activeTab: number = 0;
 
   private monthBills(): Bill[] {
-    return this.bills.filter(b => b.date.startsWith(this.currentMonth));
+    let list = this.bills.filter(b => b.date.startsWith(this.currentMonth));
+    return list;
   }
 
   private monthIncome(): number {
@@ -32,7 +35,48 @@ struct Index {
     return cat === undefined ? '其他' : cat.name;
   }
 
+  private confirmDelete(id: string): void {
+    AlertDialog.show({
+      title: '删除这笔记录？',
+      primaryButton: {
+        value: '取消',
+        action: () => {}
+      },
+      secondaryButton: {
+        value: '删除',
+        fontColor: AppColors.expense,
+        action: () => {
+          this.bills = this.bills.filter(b => b.id !== id);
+          BillRepository.saveBills(this.bills);
+        }
+      }
+    });
+  }
+
   build() {
+    Column() {
+      this.detailPage()
+      Stack({ alignContent: Alignment.BottomEnd }) {
+        Button('+ 记一笔')
+          .height(46)
+          .padding({ left: 18, right: 18 })
+          .backgroundColor(AppColors.primary)
+          .fontColor(Color.White)
+          .margin(16)
+          .onClick(() => {
+            router.pushUrl({ url: PageUrl.addBill });
+          })
+      }
+      .width('100%')
+      .height('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(AppColors.bg)
+  }
+
+  @Builder
+  detailPage() {
     Column() {
       Row() {
         Text('记账本')
@@ -40,13 +84,26 @@ struct Index {
           .fontWeight(FontWeight.Bold)
           .fontColor(AppColors.textMain)
         Blank()
+        Text('<')
+          .fontSize(18)
+          .fontColor(AppColors.primary)
+          .padding(8)
+          .onClick(() => {
+            this.currentMonth = DateUtil.shiftMonth(this.currentMonth, -1);
+          })
         Text(DateUtil.monthTitle(this.currentMonth))
           .fontSize(13)
           .fontColor(AppColors.textSub)
+        Text('>')
+          .fontSize(18)
+          .fontColor(AppColors.primary)
+          .padding(8)
+          .onClick(() => {
+            this.currentMonth = DateUtil.shiftMonth(this.currentMonth, 1);
+          })
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 14, bottom: 10 })
-
       Scroll() {
         Column() {
           SummaryCard({ title: `${DateUtil.monthTitle(this.currentMonth)}收支概览` }) {
@@ -59,10 +116,7 @@ struct Index {
                   .fontSize(17)
                   .fontColor(AppColors.income)
                   .margin({ top: 4 })
-              }
-              .layoutWeight(1)
-              .alignItems(HorizontalAlign.Start)
-
+              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
               Column() {
                 Text('支出')
                   .fontSize(11)
@@ -71,10 +125,7 @@ struct Index {
                   .fontSize(17)
                   .fontColor(AppColors.expense)
                   .margin({ top: 4 })
-              }
-              .layoutWeight(1)
-              .alignItems(HorizontalAlign.Start)
-
+              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
               Column() {
                 Text('结余')
                   .fontSize(11)
@@ -83,14 +134,9 @@ struct Index {
                   .fontSize(17)
                   .fontColor(AppColors.primary)
                   .margin({ top: 4 })
-              }
-              .layoutWeight(1)
-              .alignItems(HorizontalAlign.Start)
-            }
-            .width('100%')
-            .margin({ top: 10 })
+              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+            }.width('100%').margin({ top: 10 })
           }
-
           Row() {
             Text('本月账单')
               .fontSize(14)
@@ -100,46 +146,25 @@ struct Index {
             Text(`${this.monthBills().length} 笔`)
               .fontSize(12)
               .fontColor(AppColors.textSub)
-          }
-          .width('100%')
-          .padding({ left: 16, right: 16, top: 16, bottom: 10 })
-
+          }.width('100%').padding({ left: 16, right: 16, top: 14, bottom: 10 })
           if (this.monthBills().length === 0) {
             EmptyView({ text: '这个月还是空的' })
           } else {
             Column() {
               ForEach(this.monthBills(), (b: Bill) => {
-                BillItemView({ bill: b, categoryName: this.categoryName(b) })
-                  .margin({ bottom: 8 })
+                BillItemView({
+                  bill: b,
+                  categoryName: this.categoryName(b),
+                  onDelete: () => {
+                    this.confirmDelete(b.id);
+                  }
+                })
+                .margin({ bottom: 8 })
               }, (b: Bill) => b.id)
-            }
-            .width('100%')
-            .padding({ left: 16, right: 16 })
+            }.width('100%').padding({ left: 16, right: 16 })
           }
-        }
-        .width('100%')
-        .padding({ bottom: 90 })
-      }
-      .scrollBar(BarState.Off)
-      .width('100%')
-      .layoutWeight(1)
-
-      Stack({ alignContent: Alignment.BottomEnd }) {
-        Button('+ 记一笔')
-          .height(48)
-          .backgroundColor(AppColors.primary)
-          .fontColor(Color.White)
-          .borderRadius(24)
-          .margin({ right: 18, bottom: 24 })
-          .onClick(() => {
-            router.pushUrl({ url: PageUrl.addBill });
-          })
-      }
-      .width('100%')
-      .height('100%')
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor(AppColors.bg)
+        }.width('100%').padding({ bottom: 90 })
+      }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
+    }.width('100%').height('100%')
   }
 }

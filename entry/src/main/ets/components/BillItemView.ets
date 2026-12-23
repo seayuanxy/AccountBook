@@ -5,6 +5,7 @@ import { AppColors } from '../common/Constants';
 export struct BillItemView {
   bill: Bill = new Bill('', 0, '', 0, '', '', '', 0);
   categoryName: string = '';
+  onDelete: () => void = () => {};
 
   build() {
     Row() {
@@ -31,5 +32,8 @@ export struct BillItemView {
     .backgroundColor(AppColors.card)
     .borderRadius(10)
     .border({ width: 1, color: AppColors.divider })
+    .gesture(LongPressGesture().onAction(() => {
+      this.onDelete();
+    }))
   }
 }
