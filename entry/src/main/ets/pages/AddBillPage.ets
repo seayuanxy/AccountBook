@@ -6,7 +6,7 @@ import { BillRepository } from '../database/BillRepository';
 import { DateUtil } from '../utils/DateUtil';
 import { FormatUtil } from '../utils/FormatUtil';
 import { Validator } from '../utils/Validator';
-import { AppColors, PageUrl, StoreKey } from '../common/Constants';
+import { AppColors, StoreKey } from '../common/Constants';
 import { CategoryGrid } from '../components/CategoryGrid';
 
 @Entry
@@ -22,11 +22,30 @@ struct AddBillPage {
   @State remarkText: string = '';
   @State selectedAccountIndex: number = 0;
   @State selectedDate: string = DateUtil.getToday();
+  @State isEdit: boolean = false;
+  @State billId: string = '';
 
   aboutToAppear(): void {
-    let list = this.categories.filter(c => c.type === 0);
-    if (list.length > 0) {
-      this.selectedCategoryId = list[0].id;
+    let params = router.getParams() as Record<string, string>;
+    if (params !== undefined && params['billId'] !== undefined) {
+      this.billId = params['billId'];
+      let found = this.bills.find(b => b.id === this.billId);
+      if (found !== undefined) {
+        this.isEdit = true;
+        this.billType = found.type;
+        this.selectedCategoryId = found.categoryId;
+        this.amountText = found.amount.toString();
+        this.remarkText = found.remark;
+        this.selectedDate = found.date;
+        let idx = this.accounts.findIndex(a => a.id === found.accountId);
+        this.selectedAccountIndex = idx >= 0 ? idx : 0;
+      }
+    }
+    if (!this.isEdit) {
+      let list = this.categories.filter(c => c.type === 0);
+      if (list.length > 0) {
+        this.selectedCategoryId = list[0].id;
+      }
     }
   }
 
@@ -64,11 +83,17 @@ struct AddBillPage {
       return;
     }
     let account = this.accounts[this.selectedAccountIndex];
-    let bill = new Bill(Date.now().toString(), this.billType, this.selectedCategoryId,
-      Number(this.amountText), this.remarkText.trim(), account.id, this.selectedDate, Date.now());
-    this.bills = [...this.bills, bill];
+    if (this.isEdit) {
+      this.bills = this.bills.map(b => b.id === this.billId ? new Bill(b.id, this.billType,
+        this.selectedCategoryId, Number(this.amountText), this.remarkText.trim(),
+        account.id, this.selectedDate, b.createTime) : b);
+    } else {
+      let bill = new Bill(Date.now().toString(), this.billType, this.selectedCategoryId,
+        Number(this.amountText), this.remarkText.trim(), account.id, this.selectedDate, Date.now());
+      this.bills = [...this.bills, bill];
+    }
     BillRepository.saveBills(this.bills);
-    this.showToast('记好了');
+    this.showToast('保存成功');
     router.back();
   }
 
@@ -82,7 +107,7 @@ struct AddBillPage {
           .onClick(() => {
             router.back();
           })
-        Text('记一笔')
+        Text(this.isEdit ? '编辑账单' : '记一笔')
           .fontSize(18)
           .fontWeight(FontWeight.Bold)
           .fontColor(AppColors.textMain)
@@ -174,8 +199,21 @@ struct AddBillPage {
             .fontSize(14)
             .fontColor(AppColors.textMain)
             .margin({ top: 8 })
+            .onClick(() => {
+              DatePickerDialog.show({
+                start: new Date('2020-01-01'),
+                end: new Date('2030-12-31'),
+                selected: new Date(this.selectedDate),
+                onAccept: (value: DatePickerResult) => {
+                  let y = value.year.toString();
+                  let m = (value.month + 1).toString().padStart(2, '0');
+                  let d = value.day.toString().padStart(2, '0');
+                  this.selectedDate = `${y}-${m}-${d}`;
+                }
+              });
+            })
 
-          Button('保存')
+          Button(this.isEdit ? '保存修改' : '保存')
             .width('100%')
             .height(46)
             .fontSize(16)

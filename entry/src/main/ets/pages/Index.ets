@@ -179,6 +179,9 @@ struct Index {
                   onDelete: () => {
                     this.confirmDelete(b.id);
                   }
+                  onEdit: () => {
+                    router.pushUrl({ url: PageUrl.addBill, params: { billId: b.id } });
+                  }
                 })
                 .margin({ bottom: 8 })
               }, (b: Bill) => b.id)

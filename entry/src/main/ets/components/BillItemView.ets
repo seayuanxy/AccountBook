@@ -6,6 +6,7 @@ export struct BillItemView {
   bill: Bill = new Bill('', 0, '', 0, '', '', '', 0);
   categoryName: string = '';
   onDelete: () => void = () => {};
+  onEdit: () => void = () => {};
 
   build() {
     Row() {
@@ -32,6 +33,9 @@ export struct BillItemView {
     .backgroundColor(AppColors.card)
     .borderRadius(10)
     .border({ width: 1, color: AppColors.divider })
+    .onClick(() => {
+      this.onEdit();
+    })
     .gesture(LongPressGesture().onAction(() => {
       this.onDelete();
     }))
