@@ -1,5 +1,7 @@
 export class AppColors {
   static readonly primary: string = '#1D4E43';
+  static readonly primaryLight: string = '#E6EFEA';
+  static readonly heroText: string = '#B9D4C9';
   static readonly expense: string = '#C4553D';
   static readonly income: string = '#2E7D5B';
   static readonly bg: string = '#F7F5F0';

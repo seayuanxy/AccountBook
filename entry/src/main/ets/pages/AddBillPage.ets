@@ -8,6 +8,8 @@ import { FormatUtil } from '../utils/FormatUtil';
 import { Validator } from '../utils/Validator';
 import { AppColors, StoreKey } from '../common/Constants';
 import { CategoryGrid } from '../components/CategoryGrid';
+import { EventBus } from '../common/EventBus';
+import { Statistics } from '../model/Statistics';
 
 @Entry
 @Component
@@ -93,6 +95,12 @@ struct AddBillPage {
       this.bills = [...this.bills, bill];
     }
     BillRepository.saveBills(this.bills);
+    if (this.billType === 0) {
+      let expense = Statistics.sumByType(Statistics.getMonthBills(this.bills, DateUtil.getThisMonth()), 0);
+      if (this.monthBudget > 0 && expense > this.monthBudget) {
+        EventBus.emitBudgetExceed('本月已超预算');
+      }
+    }
     this.showToast('保存成功');
     router.back();
   }

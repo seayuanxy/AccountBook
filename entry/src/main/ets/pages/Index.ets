@@ -1,10 +1,12 @@
 import { router } from '@kit.ArkUI';
+import { promptAction } from '@kit.ArkUI';
 import { Bill } from '../model/Bill';
 import { BillRepository } from '../database/BillRepository';
 import { Category } from '../model/Category';
 import { AppColors, PageUrl, StoreKey } from '../common/Constants';
 import { DateUtil } from '../utils/DateUtil';
 import { FormatUtil } from '../utils/FormatUtil';
+import { EventBus } from '../common/EventBus';
 import { SummaryCard } from '../components/SummaryCard';
 import { EmptyView } from '../components/EmptyView';
 import { BillItemView } from '../components/BillItemView';
@@ -20,6 +22,14 @@ struct Index {
   @State currentMonth: string = DateUtil.getThisMonth();
   @State activeTab: number = 0;
   @State searchText: string = '';
+  @StorageLink(StoreKey.monthBudget) monthBudget: number = 0;
+  @State budgetTip: string = '';
+
+  aboutToAppear(): void {
+    EventBus.onBudgetExceed((msg: string) => {
+      this.budgetTip = msg;
+    });
+  }
 
   private monthBills(): Bill[] {
     let list = this.bills.filter(b => b.date.startsWith(this.currentMonth));
@@ -124,6 +134,24 @@ struct Index {
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 14, bottom: 10 })
+      if (this.budgetTip !== '') {
+        Row() {
+          Text(this.budgetTip)
+            .fontSize(12)
+            .fontColor(AppColors.expense)
+          Blank()
+          Text('×')
+            .fontSize(16)
+            .onClick(() => {
+              this.budgetTip = '';
+            })
+        }
+        .width('100%')
+        .padding(10)
+        .margin({ left: 16, right: 16 })
+        .backgroundColor(AppColors.card)
+        .borderRadius(10)
+      }
       Scroll() {
         Column() {
           SummaryCard({ title: `${DateUtil.monthTitle(this.currentMonth)}收支概览` }) {
@@ -156,6 +184,26 @@ struct Index {
                   .margin({ top: 4 })
               }.layoutWeight(1).alignItems(HorizontalAlign.Start)
             }.width('100%').margin({ top: 10 })
+          }
+          SummaryCard({ title: '本月预算' }) {
+            Row() {
+              Text(this.monthBudget > 0 ? `${this.monthExpense().toFixed(2)} / ¥${this.monthBudget.toFixed(2)}` : '还没设预算')
+                .fontSize(13)
+                .fontColor(AppColors.textMain)
+              Blank()
+              Text('去设置 >')
+                .fontSize(12)
+                .fontColor(AppColors.primary)
+                .onClick(() => {
+                  router.pushUrl({ url: PageUrl.budget });
+                })
+            }.width('100%')
+            if (this.monthBudget > 0) {
+              Progress({ value: this.monthExpense(), total: this.monthBudget, type: ProgressType.Linear })
+                .width('100%')
+                .margin({ top: 10 })
+                .color(this.monthExpense() > this.monthBudget ? AppColors.expense : AppColors.primary)
+            }
           }
           Row() {
             TextInput({ text: this.searchText, placeholder: '搜索备注或分类' })
@@ -232,6 +280,7 @@ struct Index {
       }.width('100%').padding({ left: 16, right: 16, top: 14, bottom: 10 })
       Scroll() {
         Column() {
+          this.menuItem('预算管理', PageUrl.budget)
         }.width('100%')
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')

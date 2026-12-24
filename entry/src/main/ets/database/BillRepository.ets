@@ -1,75 +1,141 @@
+import { PreferencesUtil } from './PreferencesUtil';
 import { Bill } from '../model/Bill';
 import { Category } from '../model/Category';
 import { Account } from '../model/Account';
-import { PreferencesUtil } from './PreferencesUtil';
+import { CategoryBudget } from '../model/CategoryBudget';
+import { RegularBill } from '../model/RegularBill';
+import { Transfer } from '../model/Transfer';
 import { StoreKey } from '../common/Constants';
 
 export class BillRepository {
-  static defaultCategories(): Category[] {
-    return [
-      new Category('c01', '餐饮', '餐饮', 0, false),
-      new Category('c02', '交通', '交通', 0, false),
-      new Category('c03', '购物', '购物', 0, false),
-      new Category('c04', '娱乐', '娱乐', 0, false),
-      new Category('c05', '学习', '学习', 0, false),
-      new Category('c06', '医疗', '医疗', 0, false),
-      new Category('c07', '居住', '居住', 0, false),
-      new Category('c08', '其他支出', '其他', 0, false),
-      new Category('i01', '工资', '工资', 1, false),
-      new Category('i02', '奖金', '奖金', 1, false),
-      new Category('i03', '理财', '理财', 1, false),
-      new Category('i04', '兼职', '兼职', 1, false),
-      new Category('i05', '其他收入', '其他', 1, false)
-    ];
-  }
-
-  static defaultAccounts(): Account[] {
-    return [
-      new Account('a1', '现金', '现金'),
-      new Account('a2', '银行卡', '银行卡'),
-      new Account('a3', '微信', '微信'),
-      new Account('a4', '支付宝', '支付宝')
-    ];
-  }
-
   static async init(): Promise<void> {
-    let cats = await PreferencesUtil.getString(StoreKey.categories);
-    if (cats === '') {
-      await BillRepository.saveCategories(BillRepository.defaultCategories());
-    } else {
-      AppStorage.setOrCreate(StoreKey.categories, JSON.parse(cats) as Category[]);
-    }
-    let accs = await PreferencesUtil.getString(StoreKey.accounts);
-    if (accs === '') {
-      await BillRepository.saveAccounts(BillRepository.defaultAccounts());
-    } else {
-      AppStorage.setOrCreate(StoreKey.accounts, JSON.parse(accs) as Account[]);
-    }
-    let bills = await PreferencesUtil.getString(StoreKey.bills);
-    if (bills !== '') {
-      AppStorage.setOrCreate(StoreKey.bills, JSON.parse(bills) as Bill[]);
-    }
-    let budget = await PreferencesUtil.getString(StoreKey.monthBudget);
-    AppStorage.setOrCreate(StoreKey.monthBudget, budget === '' ? 0 : Number(budget));
+    let bills = await BillRepository.loadBills();
+    AppStorage.setOrCreate(StoreKey.bills, bills);
+    let categories = await BillRepository.loadCategories();
+    AppStorage.setOrCreate(StoreKey.categories, categories);
+    let accounts = await BillRepository.loadAccounts();
+    AppStorage.setOrCreate(StoreKey.accounts, accounts);
+    let budget = await BillRepository.loadBudget();
+    AppStorage.setOrCreate(StoreKey.monthBudget, budget);
+    let categoryBudgets = await BillRepository.loadCategoryBudgets();
+    AppStorage.setOrCreate(StoreKey.categoryBudgets, categoryBudgets);
+    let regularBills = await BillRepository.loadRegularBills();
+    AppStorage.setOrCreate(StoreKey.regularBills, regularBills);
+    let transfers = await BillRepository.loadTransfers();
+    AppStorage.setOrCreate(StoreKey.transfers, transfers);
   }
 
-  static async saveBills(list: Bill[]): Promise<void> {
-    await PreferencesUtil.putString(StoreKey.bills, JSON.stringify(list));
+  static async loadBills(): Promise<Bill[]> {
+    let s = await PreferencesUtil.getString(StoreKey.bills);
+    if (s === '') {
+      return [];
+    }
+    return JSON.parse(s) as Bill[];
   }
 
-  static async saveCategories(list: Category[]): Promise<void> {
-    AppStorage.setOrCreate(StoreKey.categories, list);
-    await PreferencesUtil.putString(StoreKey.categories, JSON.stringify(list));
+  static async saveBills(bills: Bill[]): Promise<void> {
+    await PreferencesUtil.putString(StoreKey.bills, JSON.stringify(bills));
   }
 
-  static async saveAccounts(list: Account[]): Promise<void> {
-    AppStorage.setOrCreate(StoreKey.accounts, list);
-    await PreferencesUtil.putString(StoreKey.accounts, JSON.stringify(list));
+  static async loadCategories(): Promise<Category[]> {
+    let s = await PreferencesUtil.getString(StoreKey.categories);
+    if (s === '') {
+      return BillRepository.defaultCategories();
+    }
+    return JSON.parse(s) as Category[];
+  }
+
+  static async saveCategories(categories: Category[]): Promise<void> {
+    await PreferencesUtil.putString(StoreKey.categories, JSON.stringify(categories));
+  }
+
+  static async loadAccounts(): Promise<Account[]> {
+    let s = await PreferencesUtil.getString(StoreKey.accounts);
+    if (s === '') {
+      return BillRepository.defaultAccounts();
+    }
+    return JSON.parse(s) as Account[];
+  }
+
+  static async saveAccounts(accounts: Account[]): Promise<void> {
+    await PreferencesUtil.putString(StoreKey.accounts, JSON.stringify(accounts));
+  }
+
+  static async loadBudget(): Promise<number> {
+    let s = await PreferencesUtil.getString(StoreKey.monthBudget);
+    if (s === '') {
+      return 0;
+    }
+    return Number(s);
   }
 
   static async saveBudget(amount: number): Promise<void> {
-    AppStorage.setOrCreate(StoreKey.monthBudget, amount);
     await PreferencesUtil.putString(StoreKey.monthBudget, amount.toString());
+  }
+
+  static async loadCategoryBudgets(): Promise<CategoryBudget[]> {
+    let s = await PreferencesUtil.getString(StoreKey.categoryBudgets);
+    if (s === '') {
+      return [];
+    }
+    return JSON.parse(s) as CategoryBudget[];
+  }
+
+  static async saveCategoryBudgets(list: CategoryBudget[]): Promise<void> {
+    await PreferencesUtil.putString(StoreKey.categoryBudgets, JSON.stringify(list));
+  }
+
+  static async loadRegularBills(): Promise<RegularBill[]> {
+    let s = await PreferencesUtil.getString(StoreKey.regularBills);
+    if (s === '') {
+      return [];
+    }
+    return JSON.parse(s) as RegularBill[];
+  }
+
+  static async saveRegularBills(list: RegularBill[]): Promise<void> {
+    await PreferencesUtil.putString(StoreKey.regularBills, JSON.stringify(list));
+  }
+
+  static async loadTransfers(): Promise<Transfer[]> {
+    let s = await PreferencesUtil.getString(StoreKey.transfers);
+    if (s === '') {
+      return [];
+    }
+    return JSON.parse(s) as Transfer[];
+  }
+
+  static async saveTransfers(list: Transfer[]): Promise<void> {
+    await PreferencesUtil.putString(StoreKey.transfers, JSON.stringify(list));
+  }
+
+  static defaultCategories(): Category[] {
+    let list: Category[] = [
+      new Category('c01', '餐饮', 'restaurant', 0, false),
+      new Category('c02', '交通', 'bus', 0, false),
+      new Category('c03', '购物', 'shopping', 0, false),
+      new Category('c04', '娱乐', 'gamepad', 0, false),
+      new Category('c05', '学习', 'book', 0, false),
+      new Category('c06', '医疗', 'medicine', 0, false),
+      new Category('c07', '居住', 'home', 0, false),
+      new Category('c08', '其他支出', 'more', 0, false),
+      new Category('i01', '工资', 'briefcase', 1, false),
+      new Category('i02', '奖金', 'gift', 1, false),
+      new Category('i03', '理财', 'funds', 1, false),
+      new Category('i04', '兼职', 'computer', 1, false),
+      new Category('i05', '其他收入', 'coins', 1, false)
+    ];
+    return list;
+  }
+
+  static defaultAccounts(): Account[] {
+    let list: Account[] = [
+      new Account('a1', '现金', 'cash'),
+      new Account('a2', '银行卡', 'bank'),
+      new Account('a3', '微信', 'chat'),
+      new Account('a4', '支付宝', 'smartphone')
+    ];
+    return list;
   }
 
   static getCategory(categories: Category[], id: string): Category {
@@ -77,6 +143,6 @@ export class BillRepository {
     if (found !== undefined) {
       return found;
     }
-    return new Category('unknown', '其他', '其他', 0, false);
+    return new Category('unknown', '其他', 'more', 0, false);
   }
 }
