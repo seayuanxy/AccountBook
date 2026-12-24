@@ -10,6 +10,7 @@ import { EmptyView } from '../components/EmptyView';
 import { BillItemView } from '../components/BillItemView';
 import { ChartBarView } from '../components/ChartBarView';
 import { Statistics, MonthTrend } from '../model/Statistics';
+import { CategoryShareView } from '../components/CategoryShareView';
 
 @Entry
 @Component
@@ -212,6 +213,9 @@ struct Index {
       Column() {
         SummaryCard({ title: '近6个月收支趋势' }) {
           ChartBarView({ trend: Statistics.getMonthlyTrend(this.bills, 6) })
+        }
+        SummaryCard({ title: `${DateUtil.monthTitle(this.currentMonth)}支出分类占比` }) {
+          CategoryShareView({ summaries: Statistics.getCategorySummary(this.bills, this.currentMonth, this.categories) })
         }
       }.width('100%').padding({ bottom: 30 })
     }.scrollBar(BarState.Off).width('100%').height('100%')
