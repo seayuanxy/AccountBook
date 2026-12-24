@@ -62,14 +62,18 @@ export class Statistics {
     for (let i = count - 1; i >= 0; i--) {
       let d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       let month = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}`;
-      let list = Statistics.getMonthBills(bills, month);
-      if (list.length > 0) {
-        trend.push({
-          month: month,
-          income: Statistics.sumByType(list, 1),
-          expense: Statistics.sumByType(list, 0)
-        });
-      }
+      let income = 0;
+      let expense = 0;
+      bills.forEach(b => {
+        if (b.date.substring(0, 7) === month) {
+          if (b.type === 1) {
+            income += b.amount;
+          } else {
+            expense += b.amount;
+          }
+        }
+      });
+      trend.push({ month: month, income: income, expense: expense });
     }
     return trend;
   }
