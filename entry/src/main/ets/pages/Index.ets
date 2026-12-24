@@ -8,6 +8,8 @@ import { FormatUtil } from '../utils/FormatUtil';
 import { SummaryCard } from '../components/SummaryCard';
 import { EmptyView } from '../components/EmptyView';
 import { BillItemView } from '../components/BillItemView';
+import { ChartBarView } from '../components/ChartBarView';
+import { Statistics, MonthTrend } from '../model/Statistics';
 
 @Entry
 @Component
@@ -60,7 +62,19 @@ struct Index {
 
   build() {
     Column() {
-      this.detailPage()
+      Tabs({ barPosition: BarPosition.End }) {
+        TabContent() {
+          this.detailPage()
+        }.tabBar('明细')
+        TabContent() {
+          this.statsPage()
+        }.tabBar('统计')
+        TabContent() {
+          this.minePage()
+        }.tabBar('我的')
+      }
+      .width('100%')
+      .layoutWeight(1)
       Stack({ alignContent: Alignment.BottomEnd }) {
         Button('+ 记一笔')
           .height(46)
@@ -190,5 +204,55 @@ struct Index {
         }.width('100%').padding({ bottom: 90 })
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')
+  }
+
+  @Builder
+  statsPage() {
+    Scroll() {
+      Column() {
+        SummaryCard({ title: '近6个月收支趋势' }) {
+          ChartBarView({ trend: Statistics.getMonthlyTrend(this.bills, 6) })
+        }
+      }.width('100%').padding({ bottom: 30 })
+    }.scrollBar(BarState.Off).width('100%').height('100%')
+  }
+
+  @Builder
+  minePage() {
+    Column() {
+      Row() {
+        Text('我的')
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(AppColors.textMain)
+      }.width('100%').padding({ left: 16, right: 16, top: 14, bottom: 10 })
+      Scroll() {
+        Column() {
+        }.width('100%')
+      }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
+    }.width('100%').height('100%')
+  }
+
+  @Builder
+  menuItem(label: string, url: string) {
+    Row() {
+      Text(label)
+        .fontSize(14)
+        .fontColor(AppColors.textMain)
+      Blank()
+      Text('>')
+        .fontSize(14)
+        .fontColor(AppColors.textSub)
+    }
+    .width('100%')
+    .padding({ left: 18, right: 18, top: 14, bottom: 14 })
+    .backgroundColor(AppColors.card)
+    .borderRadius(10)
+    .margin({ left: 16, right: 16, bottom: 8 })
+    .onClick(() => {
+      if (url !== '') {
+        router.pushUrl({ url: url });
+      }
+    })
   }
 }
