@@ -3,6 +3,7 @@
     "pages/Index",
     "pages/AddBillPage",
     "pages/BudgetPage",
-    "pages/CalendarPage"
+    "pages/CalendarPage",
+    "pages/RegularBillPage"
   ]
 }

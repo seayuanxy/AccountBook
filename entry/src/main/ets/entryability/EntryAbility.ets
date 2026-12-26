@@ -18,6 +18,8 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate(StoreKey.categories, BillRepository.defaultCategories());
     AppStorage.setOrCreate(StoreKey.accounts, BillRepository.defaultAccounts());
     AppStorage.setOrCreate(StoreKey.monthBudget, 0);
+    AppStorage.setOrCreate(StoreKey.regularBills, [] as object[]);
+    AppStorage.setOrCreate(StoreKey.transfers, []);
     PreferencesUtil.init(this.context).then(() => {
       return BillRepository.init();
     }).then(() => {
@@ -34,7 +36,8 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
-    windowStage.loadContent('pages/Index', (err) => {
+
+    windowStage.loadContent('pages/SplashPage', (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
         return;

@@ -282,6 +282,7 @@ struct Index {
         Column() {
           this.menuItem('预算管理', PageUrl.budget)
           this.menuItem('日历账单', PageUrl.calendar)
+          this.menuItem('固定账单', PageUrl.regular)
         }.width('100%')
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')

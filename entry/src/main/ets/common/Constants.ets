@@ -16,9 +16,12 @@ export class StoreKey {
   static readonly categories: string = 'categories';
   static readonly accounts: string = 'accounts';
   static readonly monthBudget: string = 'monthBudget';
+  static readonly regularBills: string = 'regularBills';
 }
 
 export class PageUrl {
   static readonly index: string = 'pages/Index';
   static readonly addBill: string = 'pages/AddBillPage';
+  static readonly calendar: string = 'pages/CalendarPage';
+  static readonly regular: string = 'pages/RegularPage';
 }
