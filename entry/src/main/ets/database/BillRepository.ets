@@ -143,6 +143,6 @@ export class BillRepository {
     if (found !== undefined) {
       return found;
     }
-    return new Category('unknown', '其他', '', 0, false);
+    return new Category('unknown', '其他', 'more', 0, false);
   }
 }
