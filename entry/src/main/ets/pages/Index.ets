@@ -284,6 +284,7 @@ struct Index {
           this.menuItem('日历账单', PageUrl.calendar)
           this.menuItem('固定账单', PageUrl.regular)
           this.menuItem('分类管理', PageUrl.category)
+          this.menuItem('账户管理', PageUrl.account)
         }.width('100%')
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')
