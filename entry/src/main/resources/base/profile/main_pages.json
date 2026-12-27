@@ -4,6 +4,7 @@
     "pages/AddBillPage",
     "pages/BudgetPage",
     "pages/CalendarPage",
-    "pages/RegularBillPage"
+    "pages/RegularBillPage",
+    "pages/CategoryPage"
   ]
 }

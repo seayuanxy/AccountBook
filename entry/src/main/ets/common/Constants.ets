@@ -24,4 +24,5 @@ export class PageUrl {
   static readonly addBill: string = 'pages/AddBillPage';
   static readonly calendar: string = 'pages/CalendarPage';
   static readonly regular: string = 'pages/RegularPage';
+  static readonly category: string = 'pages/CategoryPage';
 }
