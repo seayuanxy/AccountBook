@@ -6,6 +6,7 @@
     "pages/CalendarPage",
     "pages/RegularBillPage",
     "pages/CategoryPage",
-    "pages/AccountPage"
+    "pages/AccountPage",
+    "pages/TransferPage"
   ]
 }

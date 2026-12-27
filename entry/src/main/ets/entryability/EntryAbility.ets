@@ -20,6 +20,7 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate(StoreKey.monthBudget, 0);
     AppStorage.setOrCreate(StoreKey.regularBills, [] as object[]);
     AppStorage.setOrCreate(StoreKey.transfers, []);
+    AppStorage.setOrCreate(StoreKey.transfers, []);
     PreferencesUtil.init(this.context).then(() => {
       return BillRepository.init();
     }).then(() => {

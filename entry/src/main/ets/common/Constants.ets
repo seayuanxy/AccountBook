@@ -17,6 +17,7 @@ export class StoreKey {
   static readonly accounts: string = 'accounts';
   static readonly monthBudget: string = 'monthBudget';
   static readonly regularBills: string = 'regularBills';
+  static readonly transfers: string = 'transfers';
 }
 
 export class PageUrl {
@@ -26,4 +27,5 @@ export class PageUrl {
   static readonly regular: string = 'pages/RegularPage';
   static readonly category: string = 'pages/CategoryPage';
   static readonly account: string = 'pages/AccountPage';
+  static readonly transfer: string = 'pages/TransferPage';
 }
