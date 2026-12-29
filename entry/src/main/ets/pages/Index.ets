@@ -1,4 +1,5 @@
-import { router } from '@kit.ArkUI';
+import { router, common } from '@kit.ArkUI';
+import { BackupUtil } from '../utils/BackupUtil';
 import { promptAction } from '@kit.ArkUI';
 import { Bill } from '../model/Bill';
 import { BillRepository } from '../database/BillRepository';
@@ -286,9 +287,22 @@ struct Index {
           this.menuItem('分类管理', PageUrl.category)
           this.menuItem('账户管理', PageUrl.account)
           this.menuItem('账户转账', PageUrl.transfer)
+          this.menuItem('数据备份', 'backup')
         }.width('100%')
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')
+  }
+
+  private exportBackup(): void {
+    let ctx: common.Context | undefined = this.getUIContext().getHostContext();
+    if (ctx === undefined) {
+      return;
+    }
+    BackupUtil.exportBackup(JSON.stringify(this.bills), ctx).then(() => {
+      this.getUIContext().getPromptAction().showToast({ message: '备份导出成功' });
+    }).catch(() => {
+      this.getUIContext().getPromptAction().showToast({ message: '备份导出失败' });
+    });
   }
 
   @Builder
@@ -308,7 +322,11 @@ struct Index {
     .borderRadius(10)
     .margin({ left: 16, right: 16, bottom: 8 })
     .onClick(() => {
-      if (url !== '') {
+      if (url === 'backup') {
+        this.exportBackup();
+      } else if (url === 'csv') {
+        this.exportCsv();
+      } else if (url !== '') {
         router.pushUrl({ url: url });
       }
     })
