@@ -288,6 +288,7 @@ struct Index {
           this.menuItem('账户管理', PageUrl.account)
           this.menuItem('账户转账', PageUrl.transfer)
           this.menuItem('数据备份', 'backup')
+          this.menuItem('导出 CSV', 'csv')
         }.width('100%')
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')
@@ -302,6 +303,17 @@ struct Index {
       this.getUIContext().getPromptAction().showToast({ message: '备份导出成功' });
     }).catch(() => {
       this.getUIContext().getPromptAction().showToast({ message: '备份导出失败' });
+    });
+  }
+  private exportCsv(): void {
+    let ctx: common.Context | undefined = this.getUIContext().getHostContext();
+    if (ctx === undefined) {
+      return;
+    }
+    BackupUtil.exportBackup(BackupUtil.buildCsv(this.bills, this.categories), ctx).then(() => {
+      this.getUIContext().getPromptAction().showToast({ message: 'CSV 导出成功' });
+    }).catch(() => {
+      this.getUIContext().getPromptAction().showToast({ message: 'CSV 导出失败' });
     });
   }
 

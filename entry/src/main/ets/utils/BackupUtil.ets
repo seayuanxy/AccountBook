@@ -51,4 +51,15 @@ export class BackupUtil {
       });
     });
   }
+
+  static buildCsv(bills: Bill[], categories: Category[]): string {
+    let rows: string[] = ['日期,类型,分类,金额,备注'];
+    bills.forEach(b => {
+      let cat = BillRepository.getCategory(categories, b.categoryId);
+      let type = b.type === 0 ? '支出' : '收入';
+      let remark = b.remark.replace(/"/g, '""');
+      rows.push(`${b.date},${type},${cat.name},${b.amount},"${remark}"`);
+    });
+    return '\uFEFF' + rows.join('\r\n');
+  }
 }
