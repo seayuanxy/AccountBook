@@ -289,6 +289,7 @@ struct Index {
           this.menuItem('账户转账', PageUrl.transfer)
           this.menuItem('数据备份', 'backup')
           this.menuItem('导出 CSV', 'csv')
+          this.menuItem('关于', PageUrl.about)
         }.width('100%')
       }.scrollBar(BarState.Off).width('100%').layoutWeight(1)
     }.width('100%').height('100%')

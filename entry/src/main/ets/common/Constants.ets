@@ -28,4 +28,5 @@ export class PageUrl {
   static readonly category: string = 'pages/CategoryPage';
   static readonly account: string = 'pages/AccountPage';
   static readonly transfer: string = 'pages/TransferPage';
+  static readonly about: string = 'pages/AboutPage';
 }
