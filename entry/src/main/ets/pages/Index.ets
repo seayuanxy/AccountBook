@@ -8,6 +8,7 @@ import { AppColors, PageUrl, StoreKey } from '../common/Constants';
 import { DateUtil } from '../utils/DateUtil';
 import { FormatUtil } from '../utils/FormatUtil';
 import { EventBus } from '../common/EventBus';
+import { NetUtil } from '../utils/NetUtil';
 import { SummaryCard } from '../components/SummaryCard';
 import { EmptyView } from '../components/EmptyView';
 import { BillItemView } from '../components/BillItemView';
@@ -25,10 +26,25 @@ struct Index {
   @State searchText: string = '';
   @StorageLink(StoreKey.monthBudget) monthBudget: number = 0;
   @State budgetTip: string = '';
+  @State quote: string = '加载中…';
+  @State localQuote: string = '把每天的收支记下来，月底心里有数。';
+  @State quoteError: string = '';
 
   aboutToAppear(): void {
     EventBus.onBudgetExceed((msg: string) => {
       this.budgetTip = msg;
+    });
+    this.loadQuote();
+  }
+
+  private loadQuote(): void {
+    this.quote = '加载中…';
+    this.quoteError = '';
+    NetUtil.fetchQuote().then((q: string) => {
+      this.quote = q;
+    }).catch((e: string) => {
+      this.quoteError = e;
+      this.quote = this.localQuote;
     });
   }
 
@@ -74,6 +90,23 @@ struct Index {
 
   build() {
     Column() {
+      Column() {
+        Text('每日一言')
+          .fontSize(11)
+          .fontColor(AppColors.textSub)
+        Text(this.quote)
+          .fontSize(13)
+          .fontColor(AppColors.textMain)
+          .maxLines(2)
+          .margin({ top: 6 })
+          .width('100%')
+      }
+      .width('100%')
+      .padding(12)
+      .borderRadius(12)
+      .backgroundColor(AppColors.card)
+      .border({ width: 1, color: AppColors.divider })
+      .margin({ left: 16, right: 16, top: 8 })
       Tabs({ barPosition: BarPosition.End }) {
         TabContent() {
           this.detailPage()
