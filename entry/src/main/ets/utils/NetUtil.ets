@@ -10,6 +10,8 @@ export class NetUtil {
       let req = http.createHttp();
       let options: http.HttpRequestOptions = {
         method: http.RequestMethod.GET,
+        connectTimeout: 4000,
+        readTimeout: 4000
       };
       req.request('https://v1.hitokoto.cn/?c=i&c=k', options, (err, data) => {
         if (!err && data.responseCode === 200) {
@@ -24,7 +26,7 @@ export class NetUtil {
             reject('数据解析失败');
           }
         } else {
-          reject('网络未连接，请检查网络设置');
+          reject('网络不可用');
         }
         req.destroy();
       });
