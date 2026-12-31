@@ -240,7 +240,7 @@ struct Index {
             }
           }
           Row() {
-            TextInput({ text: this.searchText, placeholder: '搜索备注或分类' })
+            TextInput({ text: $$this.searchText, placeholder: '搜索备注或分类' })
               .height(40)
               .layoutWeight(1)
               .backgroundColor(AppColors.card)
