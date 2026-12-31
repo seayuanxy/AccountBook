@@ -1,44 +1,44 @@
 import { Category } from '../model/Category';
 import { AppColors } from '../common/Constants';
+import { AppIcons } from '../common/AppIcons';
+import { CategoryIconView } from './CategoryIconView';
 
 @Component
 export struct CategoryGrid {
   categories: Category[] = [];
+  type: number = 0;
   selectedId: string = '';
-  onSelect: (id: string) => void = () => {};
+  onSelect: (id: string) => void = (id: string) => {};
 
   build() {
     Grid() {
-      ForEach(this.categories, (c: Category) => {
+      ForEach(this.categories.filter(c => c.type === this.type), (c: Category, index: number) => {
         GridItem() {
           Column() {
-            Text(c.name.slice(0, 1))
-              .fontSize(18)
-              .fontColor(AppColors.primary)
-              .width(40)
-              .height(40)
-              .textAlign(TextAlign.Center)
-              .lineHeight(40)
-              .borderRadius(20)
-              .backgroundColor(AppColors.bg)
+            CategoryIconView({
+              icon: AppIcons.category(c.id),
+              bgColor: this.selectedId === c.id ? AppColors.primaryLight : AppIcons.categoryBg(index),
+              iconSize: 46
+            })
             Text(c.name)
-              .fontSize(11)
-              .fontColor(AppColors.textMain)
-              .margin({ top: 5 })
+              .fontSize(12)
+              .fontColor(this.selectedId === c.id ? AppColors.primary : AppColors.textMain)
+              .margin({ top: 6 })
+              .maxLines(1)
           }
           .width('100%')
-          .padding({ top: 6, bottom: 6 })
+          .padding({ top: 8, bottom: 8 })
           .borderRadius(10)
           .border({ width: this.selectedId === c.id ? 1.5 : 0, color: AppColors.primary })
-          .onClick(() => {
-            this.onSelect(c.id);
-          })
         }
+        .onClick(() => {
+          this.onSelect(c.id);
+        })
       }, (c: Category) => c.id)
     }
     .columnsTemplate('1fr 1fr 1fr 1fr')
-    .rowsGap(6)
     .columnsGap(6)
-    .width('100%')
+    .rowsGap(6)
+    .height(175)
   }
 }
