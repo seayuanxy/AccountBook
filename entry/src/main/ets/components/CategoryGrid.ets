@@ -5,9 +5,9 @@ import { CategoryIconView } from './CategoryIconView';
 
 @Component
 export struct CategoryGrid {
-  categories: Category[] = [];
-  type: number = 0;
-  selectedId: string = '';
+  @Prop categories: Category[] = [];
+  @Prop type: number = 0;
+  @Prop selectedId: string = '';
   onSelect: (id: string) => void = (id: string) => {};
 
   build() {
