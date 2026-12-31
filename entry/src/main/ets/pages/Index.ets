@@ -281,7 +281,7 @@ struct Index {
                   }
                 })
                 .margin({ bottom: 8 })
-              }, (b: Bill) => b.id)
+              }, (b: Bill) => `${b.id}_${b.createTime}`)
             }.width('100%').padding({ left: 16, right: 16 })
           }
         }.width('100%').padding({ bottom: 90 })

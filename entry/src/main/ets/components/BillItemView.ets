@@ -5,10 +5,10 @@ import { CategoryIconView } from './CategoryIconView';
 
 @Component
 export struct BillItemView {
-  bill: Bill = new Bill('', 0, '', 0, '', '', '', 0);
-  categoryName: string = '';
-  categoryIcon: Resource = $r('app.media.ic_more_2_line');
-  iconBg: string = '#F2F1ED';
+  @Prop bill: Bill = new Bill('', 0, '', 0, '', '', '', 0);
+  @Prop categoryName: string = '';
+  @Prop categoryIcon: Resource = $r('app.media.ic_more_2_line');
+  @Prop iconBg: string = '#F2F1ED';
   onDelete: () => void = () => {};
   onEdit: () => void = () => {};
   @State pressScale: number = 1;
