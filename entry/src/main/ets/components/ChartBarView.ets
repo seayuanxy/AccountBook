@@ -1,10 +1,9 @@
 import { MonthTrend } from '../model/Statistics';
-import { FormatUtil } from '../utils/FormatUtil';
 import { AppColors } from '../common/Constants';
 
 @Component
 export struct ChartBarView {
-  trend: MonthTrend[] = [];
+  @Prop trend: MonthTrend[] = [];
 
   private maxValue(): number {
     let max = 1;
@@ -19,50 +18,66 @@ export struct ChartBarView {
     return max;
   }
 
-  build() {
-    Row() {
-      ForEach(this.trend, (t: MonthTrend) => {
-        Column() {
-          Row() {
-            Column() {
-              Blank()
-                .height(this.barHeight(t.income, this.maxValue()))
-              Text('')
-                .width(10)
-            }
-            .height(150)
-            .justifyContent(FlexAlign.End)
-
-            Column() {
-              Blank()
-                .height(this.barHeight(t.expense, this.maxValue()))
-              Text('')
-                .width(10)
-            }
-            .height(150)
-            .justifyContent(FlexAlign.End)
-            .margin({ left: 4 })
-          }
-          .alignItems(VerticalAlign.Bottom)
-          .height(150)
-
-          Text(t.month.substring(5))
-            .fontSize(11)
-            .fontColor(AppColors.textSub)
-            .margin({ top: 6 })
-        }
-        .layoutWeight(1)
-      }, (t: MonthTrend) => t.month)
-    }
-    .width('100%')
-    .padding({ top: 12, bottom: 4 })
-    .alignItems(VerticalAlign.Bottom)
-  }
-
   private barHeight(value: number, max: number): number {
     if (value <= 0) {
-      return 4;
+      return 0;
     }
-    return Math.max(4, value / max * 140);
+    return Math.max(6, value / max * 140);
+  }
+
+  build() {
+    Column() {
+      if (this.trend.every(t => t.income === 0 && t.expense === 0)) {
+        Text('还没有账单，记一笔后就能看到趋势')
+          .fontSize(12)
+          .fontColor(AppColors.textSub)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .padding({ top: 56, bottom: 56 })
+      } else {
+        Row() {
+          ForEach(this.trend, (t: MonthTrend) => {
+            Column() {
+              Row() {
+                Column() {
+                  Column()
+                    .width(10)
+                    .height(this.barHeight(t.income, this.maxValue()))
+                    .borderRadius({ topLeft: 3, topRight: 3 })
+                    .backgroundColor(AppColors.income)
+                }
+                .width(14)
+                .height(150)
+                .justifyContent(FlexAlign.End)
+
+                Column() {
+                  Column()
+                    .width(10)
+                    .height(this.barHeight(t.expense, this.maxValue()))
+                    .borderRadius({ topLeft: 3, topRight: 3 })
+                    .backgroundColor(AppColors.expense)
+                }
+                .width(14)
+                .height(150)
+                .justifyContent(FlexAlign.End)
+                .margin({ left: 4 })
+              }
+              .height(150)
+              .alignItems(VerticalAlign.Bottom)
+
+              Text(t.month.substring(5))
+                .fontSize(11)
+                .fontColor(AppColors.textSub)
+                .margin({ top: 6 })
+            }
+            .layoutWeight(1)
+          }, (t: MonthTrend) => t.month)
+        }
+        .width('100%')
+        .padding({ top: 12, bottom: 4 })
+        .alignItems(VerticalAlign.Bottom)
+      }
+    }
+    .width('100%')
   }
 }

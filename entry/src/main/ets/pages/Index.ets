@@ -136,7 +136,7 @@ struct Index {
     BackupUtil.importBackup(ctx).then((content: string) => {
       let list: Bill[] = JSON.parse(content) as Bill[];
       if (!Array.isArray(list)) {
-        throw new Error('bad format');
+        throw new Error('文件格式不对');
       }
       AlertDialog.show({
         message: `导入会覆盖当前 ${list.length} 笔记录，继续？`,
@@ -731,7 +731,7 @@ struct Index {
           })
           Divider().color(AppColors.divider).margin({ left: 44 })
           MenuRowView({
-            icon: $r('app.media.ic_calendar_2_line'), label: '日历账单', sub: '按日查看收支与补记',
+            icon: $r('app.media.ic_calendar_2_line'), label: '日历账单', sub: '按日查看收支',
             onTap: () => { router.pushUrl({ url: PageUrl.calendar }); }
           })
           Divider().color(AppColors.divider).margin({ left: 44 })

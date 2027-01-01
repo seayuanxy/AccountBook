@@ -86,27 +86,39 @@ struct CalendarPage {
       Scroll() {
         Column() {
           Row() {
-            Button('<', { type: ButtonType.Circle })
-              .width(30)
-              .height(30)
-              .backgroundColor(AppColors.card)
-              .fontColor(AppColors.textMain)
-              .onClick(() => {
-                this.currentMonth = DateUtil.shiftMonth(this.currentMonth, -1);
-              })
+            Column() {
+              Image($r('app.media.ic_arrow_left_line'))
+                .width(16)
+                .height(16)
+            }
+            .width(32)
+            .height(32)
+            .borderRadius(16)
+            .backgroundColor(AppColors.card)
+            .border({ width: 1, color: AppColors.divider })
+            .justifyContent(FlexAlign.Center)
+            .onClick(() => {
+              this.currentMonth = DateUtil.shiftMonth(this.currentMonth, -1);
+            })
             Text(DateUtil.monthTitle(this.currentMonth))
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor(AppColors.textMain)
               .margin({ left: 12, right: 12 })
-            Button('>', { type: ButtonType.Circle })
-              .width(30)
-              .height(30)
-              .backgroundColor(AppColors.card)
-              .fontColor(AppColors.textMain)
-              .onClick(() => {
-                this.currentMonth = DateUtil.shiftMonth(this.currentMonth, 1);
-              })
+            Column() {
+              Image($r('app.media.ic_arrow_right_line'))
+                .width(16)
+                .height(16)
+            }
+            .width(32)
+            .height(32)
+            .borderRadius(16)
+            .backgroundColor(AppColors.card)
+            .border({ width: 1, color: AppColors.divider })
+            .justifyContent(FlexAlign.Center)
+            .onClick(() => {
+              this.currentMonth = DateUtil.shiftMonth(this.currentMonth, 1);
+            })
           }
           .width('100%')
           .justifyContent(FlexAlign.Center)
@@ -183,7 +195,7 @@ struct CalendarPage {
               .fontWeight(FontWeight.Bold)
               .fontColor(AppColors.textMain)
             Blank()
-            Button('补记')
+            Button('记一笔')
               .height(32)
               .fontSize(12)
               .backgroundColor(AppColors.primaryLight)

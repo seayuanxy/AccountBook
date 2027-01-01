@@ -5,6 +5,8 @@ export struct AppBar {
   title: string = '';
   showBack: boolean = true;
   onBack: () => void = () => {};
+  actionIcon: Resource | null = null;
+  onAction: () => void = () => {};
   @State backScale: number = 1;
 
   build() {
@@ -44,6 +46,23 @@ export struct AppBar {
         .fontColor(AppColors.textMain)
         .margin({ left: 10 })
         .layoutWeight(1)
+      if (this.actionIcon !== null) {
+        Column() {
+          Image(this.actionIcon as Resource)
+            .width(20)
+            .height(20)
+        }
+        .width(36)
+        .height(36)
+        .borderRadius(18)
+        .backgroundColor(AppColors.bg)
+        .border({ width: 1, color: AppColors.divider })
+        .justifyContent(FlexAlign.Center)
+        .margin({ left: 8 })
+        .onClick(() => {
+          this.onAction();
+        })
+      }
     }
     .width('100%')
     .height(56)

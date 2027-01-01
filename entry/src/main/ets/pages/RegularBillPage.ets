@@ -10,6 +10,7 @@ import { Validator } from '../utils/Validator';
 import { AppColors, StoreKey } from '../common/Constants';
 import { AppIcons } from '../common/AppIcons';
 import { EmptyView } from '../components/EmptyView';
+import { AppBar } from '../components/AppBar';
 
 @Entry
 @Component
@@ -18,8 +19,8 @@ struct RegularBillPage {
   @StorageLink(StoreKey.bills) bills: Bill[] = [];
   @StorageLink(StoreKey.categories) categories: Category[] = [];
   @StorageLink(StoreKey.accounts) accounts: Account[] = [];
-  @State nameText: string = '';
-  @State amountText: string = '';
+  @State nameText: string = '房租';
+  @State amountText: string = '1000';
   @State dayText: string = '1';
   @State categoryIndex: number = 0;
   @State accountIndex: number = 0;
@@ -77,8 +78,8 @@ struct RegularBillPage {
       cat.id, account.id, day);
     this.regularBills = [...this.regularBills, item];
     BillRepository.saveRegularBills(this.regularBills);
-    this.nameText = '';
-    this.amountText = '';
+    this.nameText = '房租';
+    this.amountText = '1000';
     this.dayText = '1';
     this.showForm = false;
     this.showToast('已添加固定账单');
@@ -117,32 +118,16 @@ struct RegularBillPage {
 
   build() {
     Column() {
-      Row() {
-        Image($r('app.media.ic_arrow_left_line'))
-          .width(20)
-          .height(20)
-          .padding(6)
-          .margin({ left: 6 })
-          .onClick(() => {
-            router.back();
-          })
-        Text('固定账单')
-          .fontSize(18)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(AppColors.textMain)
-          .margin({ left: 8 })
-          .layoutWeight(1)
-        Image(this.showForm ? $r('app.media.ic_close_line') : $r('app.media.ic_add_circle_line'))
-          .width(22)
-          .height(22)
-          .margin({ right: 12 })
-          .onClick(() => {
-            this.showForm = !this.showForm;
-          })
-      }
-      .width('100%')
-      .height(52)
-      .alignItems(VerticalAlign.Center)
+      AppBar({
+        title: '固定账单',
+        onBack: () => {
+          router.back();
+        },
+        actionIcon: this.showForm ? $r('app.media.ic_close_line') : $r('app.media.ic_add_circle_line'),
+        onAction: () => {
+          this.showForm = !this.showForm;
+        }
+      })
 
       Scroll() {
         Column() {
@@ -157,6 +142,11 @@ struct RegularBillPage {
                 .height(44)
                 .fontSize(15)
                 .margin({ top: 10 })
+                .onFocus(() => {
+                  if (this.nameText === '房租') {
+                    this.nameText = '';
+                  }
+                })
                 .onChange((v: string) => {
                   this.nameText = v;
                 })
@@ -165,6 +155,11 @@ struct RegularBillPage {
                 .height(44)
                 .fontSize(15)
                 .margin({ top: 10 })
+                .onFocus(() => {
+                  if (this.amountText === '1000') {
+                    this.amountText = '';
+                  }
+                })
                 .onChange((v: string) => {
                   this.amountText = v;
                 })

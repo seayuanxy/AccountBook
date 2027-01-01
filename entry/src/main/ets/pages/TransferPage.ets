@@ -14,7 +14,7 @@ struct TransferPage {
   @StorageLink(StoreKey.transfers) transfers: Transfer[] = [];
   @State fromIndex: number = 0;
   @State toIndex: number = 1;
-  @State amountText: string = '';
+  @State amountText: string = '100';
   @State remarkText: string = '';
 
   private accountOptions(): SelectOption[] {
@@ -96,6 +96,11 @@ struct TransferPage {
             .type(InputType.NUMBER_DECIMAL)
             .height(48)
             .fontSize(18)
+            .onFocus(() => {
+              if (this.amountText === '100') {
+                this.amountText = '';
+              }
+            })
 
           Text('备注')
             .fontSize(13)

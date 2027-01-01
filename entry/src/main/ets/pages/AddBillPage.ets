@@ -20,7 +20,7 @@ struct AddBillPage {
   @StorageLink(StoreKey.monthBudget) monthBudget: number = 0;
   @State billType: number = 0;
   @State selectedCategoryId: string = '';
-  @State amountText: string = '';
+  @State amountText: string = '10';
   @State remarkText: string = '';
   @State selectedAccountIndex: number = 0;
   @State selectedDate: string = DateUtil.getToday();
@@ -193,6 +193,11 @@ struct AddBillPage {
             .height(46)
             .fontSize(18)
             .margin({ top: 8 })
+            .onFocus(() => {
+              if (this.amountText === '10') {
+                this.amountText = '';
+              }
+            })
             .onChange((v: string) => {
               this.amountText = v;
             })
