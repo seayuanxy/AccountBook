@@ -8,6 +8,8 @@ import { StoreKey } from '../common/Constants';
 const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
+  private initialized: Promise<void> | null = null;
+
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
@@ -19,7 +21,7 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate(StoreKey.accounts, BillRepository.defaultAccounts());
     AppStorage.setOrCreate(StoreKey.monthBudget, 0);
     AppStorage.setOrCreate(StoreKey.transfers, []);
-    PreferencesUtil.init(this.context).then(() => {
+    this.initialized = PreferencesUtil.init(this.context).then(() => {
       return BillRepository.init();
     }).then(() => {
       hilog.info(DOMAIN, 'testTag', '%{public}s', 'Preferences loaded');
@@ -50,13 +52,20 @@ export default class EntryAbility extends UIAbility {
       updateBreakpoint(px2vp(size.width));
     });
 
-    windowStage.loadContent('pages/SplashPage', (err) => {
-      if (err.code) {
-        hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
-        return;
-      }
-      hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
-    });
+    let load = (): void => {
+      windowStage.loadContent('pages/SplashPage', (err) => {
+        if (err.code) {
+          hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+          return;
+        }
+        hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      });
+    };
+    if (this.initialized !== null) {
+      this.initialized.then(load);
+    } else {
+      load();
+    }
   }
 
   onWindowStageDestroy(): void {

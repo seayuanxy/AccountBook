@@ -4,13 +4,20 @@ import { AppColors, StoreKey } from '../common/Constants';
 
 @Component
 export struct ChartBarView {
-  @StorageLink(StoreKey.bills) bills: Bill[] = [];
+  @StorageLink(StoreKey.bills) @Watch('onBillsChange') bills: Bill[] = [];
+  @State list: MonthTrend[] = [];
+  @State max: number = 1;
 
-  private trend(): MonthTrend[] {
-    return Statistics.getMonthlyTrend(this.bills, 6);
+  aboutToAppear(): void {
+    this.refresh();
   }
 
-  private maxValue(list: MonthTrend[]): number {
+  private onBillsChange(): void {
+    this.refresh();
+  }
+
+  private refresh(): void {
+    let list = Statistics.getMonthlyTrend(this.bills, 6);
     let max = 1;
     list.forEach(t => {
       if (t.income > max) {
@@ -20,19 +27,20 @@ export struct ChartBarView {
         max = t.expense;
       }
     });
-    return max;
+    this.list = list;
+    this.max = max;
   }
 
-  private barHeight(value: number, max: number): number {
+  private barHeight(value: number): number {
     if (value <= 0) {
       return 6;
     }
-    return Math.max(24, value / max * 140);
+    return Math.max(24, value / this.max * 140);
   }
 
   build() {
     Column() {
-      if (this.trend().every(t => t.income === 0 && t.expense === 0)) {
+      if (this.list.every(t => t.income === 0 && t.expense === 0)) {
         Text('还没有账单，记一笔后就能看到趋势')
           .fontSize(12)
           .fontColor(AppColors.textSub)
@@ -41,13 +49,13 @@ export struct ChartBarView {
           .padding({ top: 56, bottom: 56 })
       } else {
         Row() {
-          ForEach(this.trend(), (t: MonthTrend) => {
+          ForEach(this.list, (t: MonthTrend) => {
             Column() {
               Row() {
                 Column() {
                   Column()
                     .width(18)
-                    .height(this.barHeight(t.income, this.maxValue(this.trend())))
+                    .height(this.barHeight(t.income))
                     .borderRadius({ topLeft: 3, topRight: 3 })
                     .backgroundColor(AppColors.income)
                 }
@@ -58,7 +66,7 @@ export struct ChartBarView {
                 Column() {
                   Column()
                     .width(18)
-                    .height(this.barHeight(t.expense, this.maxValue(this.trend())))
+                    .height(this.barHeight(t.expense))
                     .borderRadius({ topLeft: 3, topRight: 3 })
                     .backgroundColor(AppColors.expense)
                 }
@@ -76,7 +84,7 @@ export struct ChartBarView {
                 .margin({ top: 6 })
             }
             .layoutWeight(1)
-          }, (t: MonthTrend) => t.month)
+          }, (t: MonthTrend) => `${t.month}_${t.income}_${t.expense}`)
         }
         .width('100%')
         .padding({ top: 12, bottom: 4 })
