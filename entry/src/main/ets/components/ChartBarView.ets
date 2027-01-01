@@ -22,7 +22,7 @@ export struct ChartBarView {
     if (value <= 0) {
       return 4;
     }
-    return Math.max(8, value / max * 140);
+    return Math.max(12, value / max * 140);
   }
 
   build() {

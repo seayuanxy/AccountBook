@@ -19,8 +19,8 @@ struct RegularBillPage {
   @StorageLink(StoreKey.bills) bills: Bill[] = [];
   @StorageLink(StoreKey.categories) categories: Category[] = [];
   @StorageLink(StoreKey.accounts) accounts: Account[] = [];
-  @State nameText: string = '房租';
-  @State amountText: string = '1000';
+  @State nameText: string = '';
+  @State amountText: string = '';
   @State dayText: string = '1';
   @State categoryIndex: number = 0;
   @State accountIndex: number = 0;
@@ -78,8 +78,8 @@ struct RegularBillPage {
       cat.id, account.id, day);
     this.regularBills = [...this.regularBills, item];
     BillRepository.saveRegularBills(this.regularBills);
-    this.nameText = '房租';
-    this.amountText = '1000';
+    this.nameText = '';
+    this.amountText = '';
     this.dayText = '1';
     this.showForm = false;
     this.showToast('已添加固定账单');
@@ -142,24 +142,14 @@ struct RegularBillPage {
                 .height(44)
                 .fontSize(15)
                 .margin({ top: 10 })
-                .onFocus(() => {
-                  if (this.nameText === '房租') {
-                    this.nameText = '';
-                  }
-                })
                 .onChange((v: string) => {
                   this.nameText = v;
                 })
-              TextInput({ text: $$this.amountText, placeholder: '金额（元）' })
+              TextInput({ text: $$this.amountText, placeholder: '例如 1000' })
                 .type(InputType.NUMBER_DECIMAL)
                 .height(44)
                 .fontSize(15)
                 .margin({ top: 10 })
-                .onFocus(() => {
-                  if (this.amountText === '1000') {
-                    this.amountText = '';
-                  }
-                })
                 .onChange((v: string) => {
                   this.amountText = v;
                 })

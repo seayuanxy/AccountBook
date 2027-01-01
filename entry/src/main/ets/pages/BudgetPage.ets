@@ -19,7 +19,7 @@ struct BudgetPage {
   @StorageLink(StoreKey.categories) categories: Category[] = [];
   @StorageLink(StoreKey.monthBudget) monthBudget: number = 0;
   @StorageLink(StoreKey.categoryBudgets) categoryBudgets: CategoryBudget[] = [];
-  @State inputText: string = '1000';
+  @State inputText: string = '';
   @State limitTexts: string[] = [];
 
   aboutToAppear(): void {
@@ -28,7 +28,7 @@ struct BudgetPage {
     }
     this.limitTexts = this.expenseCategories().map(c => {
       let rule = this.categoryBudgets.find(r => r.categoryId === c.id);
-      return rule === undefined ? '500' : rule.limit.toString();
+      return rule === undefined ? '' : rule.limit.toString();
     });
   }
 
@@ -154,11 +154,6 @@ struct BudgetPage {
             .height(46)
             .fontSize(16)
             .margin({ top: 8 })
-            .onFocus(() => {
-              if (this.inputText === '1000') {
-                this.inputText = '';
-              }
-            })
             .onChange((v: string) => {
               this.inputText = v;
             })
@@ -222,13 +217,6 @@ struct BudgetPage {
                   .fontSize(14)
                   .layoutWeight(1)
                   .margin({ left: 8 })
-                  .onFocus(() => {
-                    if (this.limitTexts[index] === '500') {
-                      let next = [...this.limitTexts];
-                      next[index] = '';
-                      this.limitTexts = next;
-                    }
-                  })
                   .onChange((v: string) => {
                     let next = [...this.limitTexts];
                     next[index] = v;

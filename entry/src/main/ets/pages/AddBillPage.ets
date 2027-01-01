@@ -20,7 +20,7 @@ struct AddBillPage {
   @StorageLink(StoreKey.monthBudget) monthBudget: number = 0;
   @State billType: number = 0;
   @State selectedCategoryId: string = '';
-  @State amountText: string = '10';
+  @State amountText: string = '';
   @State remarkText: string = '';
   @State selectedAccountIndex: number = 0;
   @State selectedDate: string = DateUtil.getToday();
@@ -188,16 +188,11 @@ struct AddBillPage {
             .fontColor(AppColors.textSub)
             .margin({ top: 16 })
             .width('100%')
-          TextInput({ text: $$this.amountText, placeholder: '0.00' })
+          TextInput({ text: $$this.amountText, placeholder: '例如 100' })
             .type(InputType.NUMBER_DECIMAL)
             .height(46)
             .fontSize(18)
             .margin({ top: 8 })
-            .onFocus(() => {
-              if (this.amountText === '10') {
-                this.amountText = '';
-              }
-            })
             .onChange((v: string) => {
               this.amountText = v;
             })
