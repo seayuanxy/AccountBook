@@ -25,9 +25,9 @@ export struct ChartBarView {
 
   private barHeight(value: number, max: number): number {
     if (value <= 0) {
-      return 4;
+      return 6;
     }
-    return Math.max(12, value / max * 140);
+    return Math.max(24, value / max * 140);
   }
 
   build() {
@@ -46,28 +46,28 @@ export struct ChartBarView {
               Row() {
                 Column() {
                   Column()
-                    .width(10)
+                    .width(18)
                     .height(this.barHeight(t.income, this.maxValue(this.trend())))
                     .borderRadius({ topLeft: 3, topRight: 3 })
                     .backgroundColor(AppColors.income)
                 }
-                .width(14)
-                .height(150)
+                .width(22)
+                .height(160)
                 .justifyContent(FlexAlign.End)
 
                 Column() {
                   Column()
-                    .width(10)
+                    .width(18)
                     .height(this.barHeight(t.expense, this.maxValue(this.trend())))
                     .borderRadius({ topLeft: 3, topRight: 3 })
                     .backgroundColor(AppColors.expense)
                 }
-                .width(14)
-                .height(150)
+                .width(22)
+                .height(160)
                 .justifyContent(FlexAlign.End)
-                .margin({ left: 4 })
+                .margin({ left: 6 })
               }
-              .height(150)
+              .height(160)
               .alignItems(VerticalAlign.Bottom)
 
               Text(t.month.substring(5))

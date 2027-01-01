@@ -418,9 +418,6 @@ struct Index {
           .backgroundColor(Color.Transparent)
           .layoutWeight(1)
           .margin({ left: 8 })
-          .onChange((value: string) => {
-            this.searchText = value;
-          })
         if (this.searchText !== '') {
           Image($r('app.media.ic_close_line'))
             .width(16)

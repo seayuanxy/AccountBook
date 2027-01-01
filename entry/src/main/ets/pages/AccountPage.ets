@@ -157,9 +157,6 @@ struct AccountPage {
               .height(42)
               .fontSize(14)
               .layoutWeight(1)
-              .onChange((v: string) => {
-                this.newName = v;
-              })
             Button('添加')
               .height(38)
               .fontSize(14)

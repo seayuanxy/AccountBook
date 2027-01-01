@@ -193,9 +193,6 @@ struct AddBillPage {
             .height(46)
             .fontSize(18)
             .margin({ top: 8 })
-            .onChange((v: string) => {
-              this.amountText = v;
-            })
 
           Text('账户')
             .fontSize(14)
@@ -243,9 +240,6 @@ struct AddBillPage {
             .height(46)
             .fontSize(15)
             .margin({ top: 8 })
-            .onChange((v: string) => {
-              this.remarkText = v;
-            })
 
           Button(this.isEdit ? '保存修改' : '保存')
             .width('100%')

@@ -142,17 +142,11 @@ struct RegularBillPage {
                 .height(44)
                 .fontSize(15)
                 .margin({ top: 10 })
-                .onChange((v: string) => {
-                  this.nameText = v;
-                })
               TextInput({ text: $$this.amountText, placeholder: '例如 1000' })
                 .type(InputType.NUMBER_DECIMAL)
                 .height(44)
                 .fontSize(15)
                 .margin({ top: 10 })
-                .onChange((v: string) => {
-                  this.amountText = v;
-                })
               Row() {
                 Text('每月几号')
                   .fontSize(13)
@@ -163,9 +157,6 @@ struct RegularBillPage {
                   .fontSize(14)
                   .layoutWeight(1)
                   .margin({ left: 10 })
-                  .onChange((v: string) => {
-                    this.dayText = v;
-                  })
               }
               .width('100%')
               .margin({ top: 10 })

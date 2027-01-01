@@ -154,9 +154,6 @@ struct BudgetPage {
             .height(46)
             .fontSize(16)
             .margin({ top: 8 })
-            .onChange((v: string) => {
-              this.inputText = v;
-            })
 
           Button('保存预算')
             .width('100%')
