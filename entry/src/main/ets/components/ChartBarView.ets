@@ -20,9 +20,9 @@ export struct ChartBarView {
 
   private barHeight(value: number, max: number): number {
     if (value <= 0) {
-      return 0;
+      return 4;
     }
-    return Math.max(6, value / max * 140);
+    return Math.max(8, value / max * 140);
   }
 
   build() {
