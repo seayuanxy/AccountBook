@@ -1,13 +1,18 @@
-import { MonthTrend } from '../model/Statistics';
-import { AppColors } from '../common/Constants';
+import { Bill } from '../model/Bill';
+import { MonthTrend, Statistics } from '../model/Statistics';
+import { AppColors, StoreKey } from '../common/Constants';
 
 @Component
 export struct ChartBarView {
-  @Prop trend: MonthTrend[] = [];
+  @StorageLink(StoreKey.bills) bills: Bill[] = [];
 
-  private maxValue(): number {
+  private trend(): MonthTrend[] {
+    return Statistics.getMonthlyTrend(this.bills, 6);
+  }
+
+  private maxValue(list: MonthTrend[]): number {
     let max = 1;
-    this.trend.forEach(t => {
+    list.forEach(t => {
       if (t.income > max) {
         max = t.income;
       }
@@ -27,7 +32,7 @@ export struct ChartBarView {
 
   build() {
     Column() {
-      if (this.trend.every(t => t.income === 0 && t.expense === 0)) {
+      if (this.trend().every(t => t.income === 0 && t.expense === 0)) {
         Text('还没有账单，记一笔后就能看到趋势')
           .fontSize(12)
           .fontColor(AppColors.textSub)
@@ -36,13 +41,13 @@ export struct ChartBarView {
           .padding({ top: 56, bottom: 56 })
       } else {
         Row() {
-          ForEach(this.trend, (t: MonthTrend) => {
+          ForEach(this.trend(), (t: MonthTrend) => {
             Column() {
               Row() {
                 Column() {
                   Column()
                     .width(10)
-                    .height(this.barHeight(t.income, this.maxValue()))
+                    .height(this.barHeight(t.income, this.maxValue(this.trend())))
                     .borderRadius({ topLeft: 3, topRight: 3 })
                     .backgroundColor(AppColors.income)
                 }
@@ -53,7 +58,7 @@ export struct ChartBarView {
                 Column() {
                   Column()
                     .width(10)
-                    .height(this.barHeight(t.expense, this.maxValue()))
+                    .height(this.barHeight(t.expense, this.maxValue(this.trend())))
                     .borderRadius({ topLeft: 3, topRight: 3 })
                     .backgroundColor(AppColors.expense)
                 }

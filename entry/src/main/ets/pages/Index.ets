@@ -631,7 +631,7 @@ struct Index {
             }
             .width('100%')
 
-            ChartBarView({ trend: Statistics.getMonthlyTrend(this.bills, 6) })
+            ChartBarView()
               .margin({ top: 8 })
           }
           .width('100%')
