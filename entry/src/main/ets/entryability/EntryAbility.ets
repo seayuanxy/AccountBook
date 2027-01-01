@@ -18,8 +18,6 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate(StoreKey.categories, BillRepository.defaultCategories());
     AppStorage.setOrCreate(StoreKey.accounts, BillRepository.defaultAccounts());
     AppStorage.setOrCreate(StoreKey.monthBudget, 0);
-    AppStorage.setOrCreate(StoreKey.regularBills, [] as object[]);
-    AppStorage.setOrCreate(StoreKey.transfers, []);
     AppStorage.setOrCreate(StoreKey.transfers, []);
     PreferencesUtil.init(this.context).then(() => {
       return BillRepository.init();
@@ -37,6 +35,20 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
+
+    let mainWindow = windowStage.getMainWindowSync();
+    mainWindow.setWindowSystemBarProperties({
+      statusBarColor: '#1D4E43',
+      statusBarContentColor: '#FFFFFF'
+    });
+    let updateBreakpoint = (widthVp: number): void => {
+      let bp = widthVp >= 840 ? 'lg' : (widthVp >= 600 ? 'md' : 'sm');
+      AppStorage.setOrCreate('currentBreakpoint', bp);
+    };
+    updateBreakpoint(px2vp(mainWindow.getWindowProperties().windowRect.width));
+    mainWindow.on('windowSizeChange', (size: window.Size) => {
+      updateBreakpoint(px2vp(size.width));
+    });
 
     windowStage.loadContent('pages/SplashPage', (err) => {
       if (err.code) {

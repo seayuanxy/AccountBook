@@ -23,6 +23,7 @@ struct Index {
   @StorageLink(StoreKey.categories) categories: Category[] = [];
   @State currentMonth: string = DateUtil.getThisMonth();
   @State activeTab: number = 0;
+  @StorageProp('currentBreakpoint') breakpoint: string = 'sm';
   @State searchText: string = '';
   @StorageLink(StoreKey.monthBudget) monthBudget: number = 0;
   @State budgetTip: string = '';
@@ -240,7 +241,7 @@ struct Index {
             }
           }
           Row() {
-            TextInput({ text: $$this.searchText, placeholder: '搜索备注或分类' })
+            TextInput({ text: this.searchText, placeholder: '搜索备注或分类' })
               .height(40)
               .layoutWeight(1)
               .backgroundColor(AppColors.card)
@@ -281,7 +282,7 @@ struct Index {
                   }
                 })
                 .margin({ bottom: 8 })
-              }, (b: Bill) => `${b.id}_${b.createTime}`)
+              }, (b: Bill) => b.id)
             }.width('100%').padding({ left: 16, right: 16 })
           }
         }.width('100%').padding({ bottom: 90 })
