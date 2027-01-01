@@ -209,6 +209,7 @@ struct AddBillPage {
             .width('100%')
           Select(this.accountOptions())
             .selected(this.selectedAccountIndex)
+            .value(this.accountOptions()[this.selectedAccountIndex]?.value ?? '')
             .width('100%')
             .height(44)
             .margin({ top: 8 })

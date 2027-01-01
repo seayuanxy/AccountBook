@@ -68,6 +68,7 @@ struct TransferPage {
             .margin({ top: 12 })
           Select(this.accountOptions())
             .selected(this.fromIndex)
+            .value(this.accountOptions()[this.fromIndex]?.value ?? '')
             .width('100%')
             .height(46)
             .onSelect((index: number) => {
@@ -81,6 +82,7 @@ struct TransferPage {
             .margin({ top: 18 })
           Select(this.accountOptions())
             .selected(this.toIndex)
+            .value(this.accountOptions()[this.toIndex]?.value ?? '')
             .width('100%')
             .height(46)
             .onSelect((index: number) => {

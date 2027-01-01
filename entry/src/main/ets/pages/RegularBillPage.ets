@@ -32,7 +32,7 @@ struct RegularBillPage {
 
   private categoryOptions(): SelectOption[] {
     return this.expenseCategories().map(c => {
-      let opt: SelectOption = { value: `${c.icon} ${c.name}` };
+      let opt: SelectOption = { value: c.name };
       return opt;
     });
   }
@@ -181,6 +181,7 @@ struct RegularBillPage {
               .margin({ top: 10 })
               Select(this.categoryOptions())
                 .selected(this.categoryIndex)
+                .value(this.categoryOptions()[this.categoryIndex]?.value ?? '')
                 .width('100%')
                 .height(44)
                 .margin({ top: 10 })
@@ -189,6 +190,7 @@ struct RegularBillPage {
                 })
               Select(this.accountOptions())
                 .selected(this.accountIndex)
+                .value(this.accountOptions()[this.accountIndex]?.value ?? '')
                 .width('100%')
                 .height(44)
                 .margin({ top: 10 })
